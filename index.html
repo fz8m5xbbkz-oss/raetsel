@@ -1,0 +1,424 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Ein kleines Rätsel für dich</title>
+<meta name="claude:search" content="Eine persönliche Überraschungsseite im Stil satirischer Wahlplakate. Wer sie öffnet, spielt zuerst ein Ratespiel mit verpixelten Fotos, die langsam schärfer werden, löst dann ein Rätsel mit Hinweisen und erfährt am Ende, dass es zu Martin Sonneborn nach Cottbus geht. Rote Plakatflächen, schwarze Bildunterschriften und private Fotos.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Archivo:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    color-scheme: light;
+    --rot: #c8102e;
+    --rot-tief: #8a0b20;
+    --weiss: #ffffff;
+    --schwarz: #111111;
+    --grau: #5d5d5d;
+    --gelb: #ffd400;
+  }
+  * { box-sizing: border-box; min-width: 0; }
+  html, body { margin: 0; }
+  body {
+    min-height: 100vh;
+    background: var(--rot);
+    color: var(--schwarz);
+    font: 17px/1.5 Archivo, "Helvetica Neue", Arial, sans-serif;
+    display: flex;
+    justify-content: center;
+    padding: 20px 14px 40px;
+    overflow-x: clip;
+  }
+  main { width: 100%; max-width: 480px; }
+
+  .schritt { display: none; animation: rein .45s ease; }
+  .schritt.aktiv { display: block; }
+  @keyframes rein { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+
+  .plakat {
+    margin: 0 0 16px;
+    background: var(--weiss);
+    padding: 10px;
+    box-shadow: 0 14px 34px rgba(0,0,0,.35);
+    transform: rotate(-1.2deg);
+  }
+  .plakat.rechts { transform: rotate(1.4deg); }
+  .plakat img { display: block; width: 100%; height: 340px; object-fit: cover; }
+  .plakat.quer img { height: auto; aspect-ratio: 4 / 3; }
+  .plakat figcaption {
+    background: var(--schwarz);
+    color: var(--weiss);
+    font: 26px/1.05 Anton, Impact, "Arial Narrow", sans-serif;
+    text-transform: uppercase;
+    padding: 10px 12px 11px;
+  }
+  .plakat figcaption small {
+    display: block;
+    font: 600 13px/1.3 Archivo, Arial, sans-serif;
+    text-transform: none;
+    color: var(--gelb);
+    margin-top: 4px;
+  }
+
+  .karte {
+    background: var(--weiss);
+    padding: 24px 22px 22px;
+    box-shadow: 0 14px 34px rgba(0,0,0,.3);
+  }
+  .label { font-weight: 800; font-size: 14px; color: var(--rot); margin: 0 0 6px; }
+  h1, h2 {
+    font-family: Anton, Impact, "Arial Narrow", sans-serif;
+    font-weight: 400;
+    line-height: 1.05;
+    margin: 0 0 12px;
+    text-transform: uppercase;
+  }
+  h1 { font-size: 40px; }
+  h2 { font-size: 32px; }
+  p { margin: 0 0 14px; }
+  .leise { color: var(--grau); font-size: 15px; }
+
+  ol.hinweise { list-style: none; padding: 0; margin: 0 0 16px; counter-reset: h; }
+  ol.hinweise li {
+    counter-increment: h;
+    display: none;
+    padding: 10px 0 10px 38px;
+    border-top: 2px solid var(--schwarz);
+    position: relative;
+    line-height: 1.45;
+    animation: rein .4s ease;
+  }
+  ol.hinweise li.sichtbar { display: block; }
+  ol.hinweise li::before {
+    content: counter(h);
+    position: absolute; left: 0; top: 9px;
+    width: 26px; height: 26px;
+    background: var(--rot); color: var(--weiss);
+    font: 17px/26px Anton, Impact, sans-serif;
+    text-align: center;
+  }
+
+  input[type=text] {
+    width: 100%;
+    font: 600 18px Archivo, Arial, sans-serif;
+    padding: 12px 14px;
+    min-height: 48px;
+    border: 3px solid var(--schwarz);
+    border-radius: 0;
+    background: var(--weiss);
+    color: var(--schwarz);
+    margin-bottom: 10px;
+  }
+  input[type=text]:focus { outline: none; border-color: var(--rot); }
+  .reihe { display: flex; gap: 10px; flex-wrap: wrap; }
+  button {
+    font: 22px/1 Anton, Impact, "Arial Narrow", sans-serif;
+    text-transform: uppercase;
+    min-height: 48px;
+    padding: 12px 20px;
+    border: 3px solid var(--schwarz);
+    border-radius: 0;
+    cursor: pointer;
+    background: var(--rot); color: var(--weiss);
+  }
+  button.zweit { background: var(--weiss); color: var(--schwarz); }
+  button:disabled { opacity: .35; cursor: default; }
+  button:active:not(:disabled) { transform: translateY(2px); }
+  .rueckmeldung { min-height: 24px; margin: 12px 0 0; font-weight: 600; color: var(--rot-tief); }
+  .wackeln { animation: wackeln .35s; }
+  @keyframes wackeln { 20%,60% { transform: translateX(-6px); } 40%,80% { transform: translateX(6px); } }
+
+  .stempel {
+    display: inline-block;
+    border: 3px solid var(--rot);
+    color: var(--rot);
+    font: 22px/1 Anton, Impact, sans-serif;
+    text-transform: uppercase;
+    padding: 6px 10px;
+    transform: rotate(-4deg);
+    margin: 0 0 14px;
+  }
+  .eckdaten { border-top: 3px solid var(--schwarz); border-bottom: 3px solid var(--schwarz); margin: 4px 0 16px; }
+  .eckdaten div { display: grid; grid-template-columns: 64px minmax(0, 1fr); gap: 8px; padding: 8px 0; }
+  .eckdaten div + div { border-top: 1px solid #ddd; }
+  .eckdaten b { color: var(--rot); }
+  .fuss { color: var(--weiss); text-align: center; font-size: 14px; margin: 18px 0 0; opacity: .9; }
+
+  .spielkopf { display: flex; justify-content: space-between; gap: 10px; }
+  .pixel { display: block; width: 100%; height: 300px; background: var(--schwarz); margin: 4px 0 6px; }
+  .credit { font-size: 12px; color: var(--grau); min-height: 18px; margin: 0 0 10px; }
+  .credit a { color: inherit; }
+  .antworten { display: grid; gap: 8px; }
+  .antworten button { width: 100%; font-size: 20px; background: var(--weiss); color: var(--schwarz); text-align: left; }
+  .antworten button.richtig { background: var(--schwarz); color: var(--gelb); opacity: 1; }
+  .antworten button.falsch { text-decoration: line-through; }
+  .versteckt { display: none; }
+
+  .konfetti { position: fixed; inset: 0; pointer-events: none; overflow: hidden; }
+  .konfetti i { position: absolute; top: -20px; width: 9px; height: 14px; animation: fallen linear forwards; }
+  @keyframes fallen { to { transform: translateY(110vh) rotate(720deg); } }
+</style>
+</head>
+<body>
+<main>
+
+  <section class="schritt aktiv" id="s0">
+    <figure class="plakat">
+      <img src="bilder/waehlerin.jpg" alt="Du, gemütlich auf dem Sofa">
+      <figcaption>Die wichtigste Wählerin des Landes<small>Amtliche Bekanntmachung, nur für dich</small></figcaption>
+    </figure>
+    <div class="karte">
+      <h1>Ich hab was für uns geplant</h1>
+      <p>Bevor du erfährst, was es ist, gibt es erst ein kleines <strong>Ratespiel</strong> und dann ein <strong>Rätsel</strong>.</p>
+      <p class="leise">Wenn du hängst, gibt es Hinweise. Raten ist ausdrücklich erlaubt.</p>
+      <button onclick="zeige('sp')">Los geht's</button>
+    </div>
+  </section>
+
+  <section class="schritt" id="ssp">
+    <div class="karte">
+      <div class="spielkopf"><p class="label" id="runde">Runde 1 von 4</p><p class="label" id="stimmen">0 Stimmen</p></div>
+      <h2 id="frage"></h2>
+      <canvas id="pixel" class="pixel" aria-label="Verpixeltes Foto, das langsam schärfer wird"></canvas>
+      <p class="credit" id="credit"></p>
+      <div class="antworten" id="antworten"></div>
+      <p class="rueckmeldung" id="rsp"></p>
+      <button id="weiter" class="versteckt" onclick="naechsteRunde()">Weiter</button>
+    </div>
+  </section>
+
+  <section class="schritt" id="sergebnis">
+    <figure class="plakat">
+      <img src="bilder/blick.jpg" alt="Du, ganz nah an der Kamera">
+      <figcaption id="urteil"></figcaption>
+    </figure>
+    <div class="karte">
+      <div class="stempel" id="endstand"></div>
+      <h2>Und jetzt das eigentliche Rätsel</h2>
+      <p>Merk dir den Herrn von den Fotos. Er könnte noch wichtig werden.</p>
+      <button onclick="zeige(1)">Zum Rätsel</button>
+    </div>
+  </section>
+
+  <section class="schritt" id="s1">
+    <figure class="plakat rechts">
+      <img src="bilder/verband.jpg" alt="Ich mit einem Verband um den Kopf">
+      <figcaption>Der Kandidat nach dem letzten Rätsel<small>Bitte schonend raten</small></figcaption>
+    </figure>
+    <div class="karte">
+      <p class="label">Das Rätsel</p>
+      <h2>Wen gehen wir besuchen?</h2>
+      <ol class="hinweise" id="h1">
+        <li>Er war Chefredakteur eines Satiremagazins, das sich selbst „endgültig“ nennt.</li>
+        <li>Er hat eine Partei gegründet, deren Name eine Abkürzung ist, die kaum jemand ausschreiben kann.</li>
+        <li>Seit 2014 sitzt er im Europäischen Parlament und nimmt es nicht immer ganz ernst.</li>
+        <li>Sein Nachname klingt wie ein Wetterbericht mit Geburtsurkunde.</li>
+      </ol>
+      <input type="text" id="a1" placeholder="Name …" autocomplete="off" autocapitalize="words">
+      <div class="reihe">
+        <button onclick="pruefe(1)">Prüfen</button>
+        <button class="zweit" id="mehr1" onclick="hinweis(1)">Noch ein Hinweis</button>
+      </div>
+      <p class="rueckmeldung" id="r1"></p>
+    </div>
+  </section>
+
+  <section class="schritt" id="s3">
+    <figure class="plakat quer">
+      <img src="bilder/budapest.jpg" alt="Wir beide über Budapest">
+      <figcaption>Budapest: erobert. Cottbus: als Nächstes.</figcaption>
+    </figure>
+    <div class="karte">
+      <div class="stempel">Wahlergebnis: 100 % gelöst</div>
+      <h1>Wir gehen zu Martin Sonneborn!</h1>
+      <p>Nur du, ich und ein Satiriker im Alten Stadthaus in Cottbus. Halt dir den Tag frei.</p>
+      <div class="eckdaten" id="eckdaten"></div>
+    </div>
+    <figure class="plakat rechts" style="margin-top:16px">
+      <img src="bilder/zahnbuerste.jpg" alt="Ich mit Zahnbürste und Victory-Zeichen">
+      <figcaption>Ich putz mich schon mal raus<small>Für eine Begleitung mit Inhalt</small></figcaption>
+    </figure>
+  </section>
+
+  <p class="fuss">Gezeichnet: dein Wahlkampfteam (eine Person)</p>
+</main>
+
+<div class="konfetti" id="konfetti"></div>
+
+<script>
+  var AUSFLUG = [
+    ["Was",  "Martin Sonneborn: Heute nichts gespielt"],
+    ["Wann", "Sonntag, 21. März 2027, 17:00 Uhr"],
+    ["Wo",   "Altes Stadthaus, Altmarkt 21, Cottbus"]
+  ];
+
+  var LOESUNG = { 1: "sonneborn" };
+
+  // ---- Ratespiel: verpixelte Fotos, die von selbst schärfer werden ----
+  var RUNDEN = [
+    { bild: "bilder/sonneborn1.jpg", frage: "Wer versteckt sich hinter den Pixeln?",
+      antworten: ["Jan Böhmermann", "Martin Sonneborn", "Christian Lindner"], richtig: 1,
+      credit: 'Foto: Alexander Klink, <a href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a>, Wikimedia Commons' },
+    { bild: "bilder/sonneborn2.jpg", frage: "Für welche Partei steht er hier auf der Bühne?",
+      antworten: ["Die Grünen", "FDP", "Die PARTEI"], richtig: 2,
+      credit: 'Foto: Martin Krolikowski, <a href="https://creativecommons.org/licenses/by/2.0/">CC BY 2.0</a>, Wikimedia Commons' },
+    { bild: "bilder/sonneborn3.jpg", frage: "Wo sitzt er seit 2014?",
+      antworten: ["Im Europäischen Parlament", "Im Bundestag", "Im Sächsischen Landtag"], richtig: 0,
+      credit: 'Foto: Olaf Kosinsky, <a href="https://creativecommons.org/licenses/by-sa/3.0/de/">CC BY-SA 3.0 DE</a>, Wikimedia Commons' },
+    { bild: "bilder/sonneborn4.jpg", frage: "Welches Magazin hat er früher als Chefredakteur geleitet?",
+      antworten: ["Bravo", "Titanic", "Der Spiegel"], richtig: 1,
+      credit: 'Foto: Felix König, <a href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a>, Wikimedia Commons' }
+  ];
+  var STUFEN = [56, 36, 24, 15, 9, 5, 1];
+  var runde = 0, stufe = 0, stimmen = 0, takt = null, bild = null, fertig = false;
+
+  function startSpiel() { runde = 0; stimmen = 0; ladeRunde(); }
+
+  function ladeRunde() {
+    var r = RUNDEN[runde];
+    stufe = 0; fertig = false;
+    document.getElementById("runde").textContent = "Runde " + (runde + 1) + " von " + RUNDEN.length;
+    document.getElementById("stimmen").textContent = stimmen + " Stimmen";
+    document.getElementById("frage").textContent = r.frage;
+    document.getElementById("credit").innerHTML = "";
+    document.getElementById("rsp").textContent = "Das Bild wird gleich schärfer. Je schneller du antwortest, desto mehr Stimmen.";
+    document.getElementById("weiter").classList.add("versteckt");
+    document.getElementById("antworten").innerHTML = r.antworten.map(function (a, i) {
+      return '<button onclick="antworte(' + i + ', this)">' + a + "</button>";
+    }).join("");
+    bild = new Image();
+    bild.onload = function () {
+      malen();
+      clearInterval(takt);
+      takt = setInterval(function () {
+        if (stufe < STUFEN.length - 2) { stufe++; malen(); }
+      }, 1700);
+    };
+    bild.src = r.bild;
+  }
+
+  function malen() {
+    var c = document.getElementById("pixel");
+    var w = c.clientWidth, h = c.clientHeight;
+    if (!w || !bild || !bild.naturalWidth) return;
+    c.width = w; c.height = h;
+    var ctx = c.getContext("2d");
+    var bw = bild.naturalWidth, bh = bild.naturalHeight;
+    var s = Math.max(w / bw, h / bh);
+    var sw = w / s, sh = h / s, sx = (bw - sw) / 2, sy = Math.max(0, (bh - sh) / 3);
+    var block = STUFEN[stufe];
+    if (block <= 1) { ctx.imageSmoothingEnabled = true; ctx.drawImage(bild, sx, sy, sw, sh, 0, 0, w, h); return; }
+    var kw = Math.max(1, Math.ceil(w / block)), kh = Math.max(1, Math.ceil(h / block));
+    var k = document.createElement("canvas"); k.width = kw; k.height = kh;
+    k.getContext("2d").drawImage(bild, sx, sy, sw, sh, 0, 0, kw, kh);
+    ctx.imageSmoothingEnabled = false;
+    ctx.drawImage(k, 0, 0, kw, kh, 0, 0, w, h);
+  }
+
+  function antworte(i, knopf) {
+    if (fertig) return;
+    var r = RUNDEN[runde], rm = document.getElementById("rsp");
+    if (i === r.richtig) {
+      fertig = true;
+      clearInterval(takt);
+      var plus = Math.max(1, 5 - stufe);
+      stimmen += plus;
+      stufe = STUFEN.length - 1; malen();
+      knopf.classList.add("richtig");
+      document.querySelectorAll("#antworten button").forEach(function (b) { b.disabled = b !== knopf; });
+      rm.textContent = "Richtig! +" + plus + (plus === 1 ? " Stimme" : " Stimmen");
+      document.getElementById("stimmen").textContent = stimmen + " Stimmen";
+      document.getElementById("credit").innerHTML = r.credit;
+      var w = document.getElementById("weiter");
+      w.textContent = runde < RUNDEN.length - 1 ? "Nächste Runde" : "Zum Ergebnis";
+      w.classList.remove("versteckt");
+    } else {
+      knopf.disabled = true;
+      knopf.classList.add("falsch");
+      stufe = Math.min(STUFEN.length - 2, stufe + 2); malen();
+      rm.textContent = FALSCH[Math.floor(Math.random() * FALSCH.length)];
+    }
+  }
+
+  function naechsteRunde() {
+    runde++;
+    if (runde < RUNDEN.length) { ladeRunde(); return; }
+    var max = RUNDEN.length * 5;
+    document.getElementById("endstand").textContent = "Wahlergebnis: " + stimmen + " von " + max + " Stimmen";
+    document.getElementById("urteil").innerHTML = stimmen >= 16
+      ? "Erdrutschsieg<small>Du kennst dich aus. Verdächtig gut.</small>"
+      : stimmen >= 10
+        ? "Solide Mehrheit<small>Regierungsfähig. Knapp.</small>"
+        : "Achtungserfolg<small>Hauptsache, die Fünf-Prozent-Hürde ist geschafft.</small>";
+    zeige("ergebnis");
+  }
+
+  window.addEventListener("resize", malen);
+  var FALSCH = [
+    "Knapp daneben ist auch vorbei.",
+    "Hm, nein. Aber schöner Versuch.",
+    "Das wäre auch ein Ausflug, aber nicht dieser.",
+    "Leider nicht. Vielleicht hilft ein Hinweis?"
+  ];
+
+  function zeige(n) {
+    document.querySelectorAll(".schritt").forEach(function (s) { s.classList.remove("aktiv"); });
+    document.getElementById("s" + n).classList.add("aktiv");
+    window.scrollTo(0, 0);
+    if (n === "sp") startSpiel();
+    if (n === 1) hinweis(n);
+    if (n === 3) { aufloesung(); konfetti(); }
+  }
+
+  function hinweis(n) {
+    var versteckt = document.querySelectorAll("#h" + n + " li:not(.sichtbar)");
+    if (versteckt.length) versteckt[0].classList.add("sichtbar");
+    if (versteckt.length <= 1) document.getElementById("mehr" + n).disabled = true;
+  }
+
+  function normal(t) {
+    return t.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^a-z]/g, "");
+  }
+
+  function pruefe(n) {
+    var feld = document.getElementById("a" + n);
+    var r = document.getElementById("r" + n);
+    if (normal(feld.value).indexOf(LOESUNG[n]) !== -1) {
+      r.textContent = "";
+      zeige(3);
+    } else {
+      r.textContent = feld.value.trim() ? FALSCH[Math.floor(Math.random() * FALSCH.length)] : "Du musst schon was eintippen.";
+      feld.classList.remove("wackeln");
+      void feld.offsetWidth;
+      feld.classList.add("wackeln");
+    }
+  }
+
+  document.getElementById("a1").addEventListener("keydown", function (e) {
+    if (e.key === "Enter") pruefe(1);
+  });
+
+  function aufloesung() {
+    document.getElementById("eckdaten").innerHTML = AUSFLUG.map(function (z) {
+      return "<div><b>" + z[0] + "</b><span>" + z[1] + "</span></div>";
+    }).join("");
+  }
+
+  function konfetti() {
+    var k = document.getElementById("konfetti");
+    var farben = ["#ffffff", "#111111", "#ffd400", "#8a0b20"];
+    for (var i = 0; i < 90; i++) {
+      var s = document.createElement("i");
+      s.style.left = Math.random() * 100 + "vw";
+      s.style.background = farben[i % farben.length];
+      s.style.animationDuration = 2.2 + Math.random() * 2 + "s";
+      s.style.animationDelay = Math.random() * .8 + "s";
+      k.appendChild(s);
+    }
+    setTimeout(function () { k.innerHTML = ""; }, 5500);
+  }
+</script>
+</body>
+</html>
