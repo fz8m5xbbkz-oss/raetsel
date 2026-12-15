@@ -155,6 +155,11 @@
   .antworten button.richtig { background: var(--schwarz); color: var(--gelb); opacity: 1; }
   .antworten button.falsch { text-decoration: line-through; }
   .versteckt { display: none; }
+  .galerie { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .galerie figure { margin: 0; }
+  .galerie img { display: block; width: 100%; aspect-ratio: 1; object-fit: cover; object-position: 50% 25%; }
+  .galerie figcaption { font-size: 11px; line-height: 1.3; color: var(--grau); margin-top: 3px; }
+  .galerie figcaption a { color: inherit; }
 
   .konfetti { position: fixed; inset: 0; pointer-events: none; overflow: hidden; }
   .konfetti i { position: absolute; top: -20px; width: 9px; height: 14px; animation: fallen linear forwards; }
@@ -211,10 +216,10 @@
       <p class="label">Das Rätsel</p>
       <h2>Wen gehen wir besuchen?</h2>
       <ol class="hinweise" id="h1">
-        <li>Er war Chefredakteur eines Satiremagazins, das sich selbst „endgültig“ nennt.</li>
-        <li>Er hat eine Partei gegründet, deren Name eine Abkürzung ist, die kaum jemand ausschreiben kann.</li>
-        <li>Seit 2014 sitzt er im Europäischen Parlament und nimmt es nicht immer ganz ernst.</li>
+        <li>Es ist der Herr aus dem Ratespiel. Ja, der Verpixelte.</li>
+        <li>Er war früher regelmäßig als Reporter in der heute-show zu sehen.</li>
         <li>Sein Nachname klingt wie ein Wetterbericht mit Geburtsurkunde.</li>
+        <li>Sein Vorname ist Martin.</li>
       </ol>
       <input type="text" id="a1" placeholder="Name …" autocomplete="off" autocapitalize="words">
       <div class="reihe">
@@ -235,6 +240,8 @@
       <h1>Wir gehen zu Martin Sonneborn!</h1>
       <p>Nur du, ich und ein Satiriker im Alten Stadthaus in Cottbus. Halt dir den Tag frei.</p>
       <div class="eckdaten" id="eckdaten"></div>
+      <p class="label">Das war er übrigens, ganz ohne Pixel</p>
+      <div class="galerie" id="galerie"></div>
     </div>
     <figure class="plakat rechts" style="margin-top:16px">
       <img src="bilder/zahnbuerste.jpg" alt="Ich mit Zahnbürste und Victory-Zeichen">
@@ -258,20 +265,21 @@
 
   // ---- Ratespiel: verpixelte Fotos, die von selbst schärfer werden ----
   var RUNDEN = [
-    { bild: "bilder/sonneborn1.jpg", frage: "Wer versteckt sich hinter den Pixeln?",
-      antworten: ["Jan Böhmermann", "Martin Sonneborn", "Christian Lindner"], richtig: 1,
+    { bild: "bilder/r1.jpg", frage: "Womit verdient der Herr hinter den Pixeln sein Geld?",
+      antworten: ["Mit Kochshows", "Mit Satire", "Mit Fußball"], richtig: 1,
+      credit: 'Foto: Felix König, <a href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a>, Wikimedia Commons' },
+    { bild: "bilder/r2.jpg", frage: "Bei welchem Satiremagazin war er mal Chefredakteur?",
+      antworten: ["Eulenspiegel", "Mad", "Titanic"], richtig: 2,
       credit: 'Foto: Alexander Klink, <a href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a>, Wikimedia Commons' },
-    { bild: "bilder/sonneborn2.jpg", frage: "Für welche Partei steht er hier auf der Bühne?",
-      antworten: ["Die Grünen", "FDP", "Die PARTEI"], richtig: 2,
-      credit: 'Foto: Martin Krolikowski, <a href="https://creativecommons.org/licenses/by/2.0/">CC BY 2.0</a>, Wikimedia Commons' },
-    { bild: "bilder/sonneborn3.jpg", frage: "Wo sitzt er seit 2014?",
-      antworten: ["Im Europäischen Parlament", "Im Bundestag", "Im Sächsischen Landtag"], richtig: 0,
+    { bild: "bilder/r3.jpg", frage: "Wo hat er seit 2014 einen Sitzplatz?",
+      antworten: ["Im Bundestag", "Im Europäischen Parlament", "Im Sächsischen Landtag"], richtig: 1,
       credit: 'Foto: Olaf Kosinsky, <a href="https://creativecommons.org/licenses/by-sa/3.0/de/">CC BY-SA 3.0 DE</a>, Wikimedia Commons' },
-    { bild: "bilder/sonneborn4.jpg", frage: "Welches Magazin hat er früher als Chefredakteur geleitet?",
-      antworten: ["Bravo", "Titanic", "Der Spiegel"], richtig: 1,
-      credit: 'Foto: Felix König, <a href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a>, Wikimedia Commons' }
+    { bild: "bilder/r4.jpg", frage: "Und welche Partei hat er gegründet?",
+      antworten: ["Die Tierschutzpartei", "Die PARTEI", "Die Linke"], richtig: 1,
+      credit: 'Foto: Martin Krolikowski, <a href="https://creativecommons.org/licenses/by/2.0/">CC BY 2.0</a>, Wikimedia Commons' }
   ];
-  var STUFEN = [56, 36, 24, 15, 9, 5, 1];
+  // Im Spiel wird das Bild nie ganz scharf; scharf gibt es ihn erst bei der Auflösung.
+  var STUFEN = [60, 42, 30, 22, 16, 12];
   var runde = 0, stufe = 0, stimmen = 0, takt = null, bild = null, fertig = false;
 
   function startSpiel() { runde = 0; stimmen = 0; ladeRunde(); }
@@ -403,6 +411,9 @@
   function aufloesung() {
     document.getElementById("eckdaten").innerHTML = AUSFLUG.map(function (z) {
       return "<div><b>" + z[0] + "</b><span>" + z[1] + "</span></div>";
+    }).join("");
+    document.getElementById("galerie").innerHTML = RUNDEN.map(function (r) {
+      return '<figure><img src="' + r.bild + '" alt="Martin Sonneborn"><figcaption>' + r.credit + "</figcaption></figure>";
     }).join("");
   }
 
